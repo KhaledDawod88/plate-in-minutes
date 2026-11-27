@@ -1,0 +1,113 @@
+[
+  {
+    "title": "Greek yogurt berry bowl",
+    "time": "5 min",
+    "kcal": "about 220 kcal",
+    "palette": [
+      "#e11d48",
+      "#7c3aed",
+      "#fef3c7",
+      "#fde68a",
+      "#fb7185"
+    ],
+    "ingredients": [
+      "150 g Greek yogurt",
+      "1 handful mixed berries",
+      "1 tbsp honey",
+      "1 tbsp oats or nuts"
+    ],
+    "steps": [
+      "Spoon the yogurt into a bowl.",
+      "Top with berries and oats.",
+      "Drizzle the honey and eat cold."
+    ]
+  },
+  {
+    "title": "Baked sweet potato chips",
+    "time": "30 min",
+    "kcal": "about 140 kcal",
+    "palette": [
+      "#ea580c",
+      "#f97316",
+      "#fdba74",
+      "#c2410c"
+    ],
+    "ingredients": [
+      "1 sweet potato",
+      "1 tsp olive oil",
+      "Salt and paprika"
+    ],
+    "steps": [
+      "Slice thin and toss with oil and spices.",
+      "Spread flat on a tray.",
+      "Bake at 200 C for 20 minutes, turning once."
+    ]
+  },
+  {
+    "title": "Hummus veggie cups",
+    "time": "10 min",
+    "kcal": "about 130 kcal",
+    "palette": [
+      "#fcd34d",
+      "#16a34a",
+      "#f97316",
+      "#fde68a",
+      "#dc2626"
+    ],
+    "ingredients": [
+      "4 tbsp hummus",
+      "1 carrot",
+      "1 cucumber",
+      "4 small cups"
+    ],
+    "steps": [
+      "Put a spoon of hummus in each cup.",
+      "Cut the veg into sticks.",
+      "Stand the sticks in the cups."
+    ]
+  },
+  {
+    "title": "Two-ingredient banana oat cookies",
+    "time": "20 min",
+    "kcal": "about 90 kcal each",
+    "palette": [
+      "#fde047",
+      "#d6a46c",
+      "#a16207",
+      "#e7c9a0"
+    ],
+    "ingredients": [
+      "2 ripe bananas",
+      "1 cup oats",
+      "Pinch of cinnamon"
+    ],
+    "steps": [
+      "Mash the bananas and mix in the oats.",
+      "Scoop small rounds onto a tray.",
+      "Bake at 180 C for 12 minutes."
+    ]
+  },
+  {
+    "title": "Tuna avocado lettuce wraps",
+    "time": "8 min",
+    "kcal": "about 260 kcal",
+    "palette": [
+      "#84cc16",
+      "#a3e635",
+      "#fda4af",
+      "#fef9c3",
+      "#65a30d"
+    ],
+    "ingredients": [
+      "1 can tuna",
+      "1 avocado",
+      "Lemon juice",
+      "4 lettuce leaves"
+    ],
+    "steps": [
+      "Mash the avocado with the tuna and lemon.",
+      "Spoon onto the lettuce leaves.",
+      "Roll up and serve."
+    ]
+  }
+]
