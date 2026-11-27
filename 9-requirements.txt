@@ -1,4 +1,0 @@
-Pillow>=9.0
-
-# Arabic text overlays need Pillow (built with libraqm, which is standard).
-# System tool required: ffmpeg. No other packages, no accounts, no API keys.
