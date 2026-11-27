@@ -36,8 +36,11 @@ OV_AUDIO = "https://api.openverse.org/v1/audio/"
 UA = {"User-Agent": "plate-in-minutes/2.0 (personal cooking-video project)"}
 
 FONT_FILES = {
-    # Display font for titles (heavy Arabic display face) and body font.
-    # Both SIL Open Font License 1.1, from the google/fonts repo.
+    # Calligraphic display font for titles (animated writing reveal), a
+    # fallback display face, and the body font. All SIL Open Font License
+    # 1.1, from the google/fonts repo.
+    "ArefRuqaa-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/arefruqaa/ArefRuqaa-Bold.ttf",
+    "ArefRuqaa-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/arefruqaa/ArefRuqaa-Regular.ttf",
     "Jomhuria-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/jomhuria/Jomhuria-Regular.ttf",
     "Tajawal-Bold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal/Tajawal-Bold.ttf",
 }
@@ -128,9 +131,10 @@ def save_credits(credits):
             c.get("license", "").upper(), c.get("license_url", ""),
             c.get("source_page", "")))
     lines.append("")
-    lines.append("Fonts: Jomhuria by Boubkar Aarab and Tajawal by Boutros")
-    lines.append("Fonts, both SIL Open Font License 1.1, via")
-    lines.append("https://github.com/google/fonts (ofl/jomhuria, ofl/tajawal)")
+    lines.append("Fonts: Aref Ruqaa by Khaled Hosny (titles), Jomhuria by")
+    lines.append("Boubkar Aarab (fallback titles), Tajawal by Boutros (body).")
+    lines.append("All SIL Open Font License 1.1, via")
+    lines.append("https://github.com/google/fonts (ofl/arefruqaa, ofl/jomhuria, ofl/tajawal)")
     lines.append("")
     with open(SOURCES_MD, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
