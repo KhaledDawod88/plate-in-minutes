@@ -9,8 +9,10 @@ Output: out/<slug>.mp4          the video (H.264 + AAC)
 
 Design: real food photography with slow Ken Burns motion (alternating pan
 direction), text rendered with Pillow (proper Arabic shaping and RTL via
-libraqm), Jomhuria display font for titles and Tajawal for body, crossfades
-between scenes and a CC music bed. No personal byline anywhere.
+libraqm), Aref Ruqaa calligraphic font for titles with an animated
+right-to-left "live writing" wipe (the fully shaped title is masked, never
+cut per character, so letters always stay joined), Tajawal for body,
+crossfades between scenes and a CC music bed. No personal byline anywhere.
 
 Needs: Python 3 + Pillow (with raqm, which is standard) + ffmpeg on PATH.
 No accounts, no API keys.
@@ -32,6 +34,8 @@ XFADE = 0.6
 D_HOOK, D_INGR, D_STEP, D_OUTRO = 4.5, 6.0, 6.0, 5.0
 
 TITLE_FONTS = [
+    os.path.join("assets", "fonts", "ArefRuqaa-Bold.ttf"),
+    os.path.join("assets", "fonts", "ArefRuqaa-Regular.ttf"),
     os.path.join("assets", "fonts", "Jomhuria-Regular.ttf"),
     "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf",
     "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
@@ -106,67 +110,160 @@ def draw_badge(draw, cx, y, text, font, pad_x=34, pad_y=14):
 
 
 def gradient_overlay():
-    """Full-frame RGBA: transparent top fading to dark bottom."""
+    """Full-frame RGBA: slight overall dim plus a dark ramp at the bottom,
+    so centered text stays readable over busy photos."""
     Image, _, _ = load_pil()
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     px = img.load()
     for y in range(H):
         t = y / (H - 1.0)
-        a = 0 if t < 0.35 else int(238 * (((t - 0.35) / 0.65) ** 1.4))
-        if a:
-            for x in range(W):
-                px[x, y] = (0, 0, 0, a)
+        a = 45 + (0 if t < 0.35 else int(193 * (((t - 0.35) / 0.65) ** 1.4)))
+        for x in range(W):
+            px[x, y] = (0, 0, 0, a)
     return img
 
 
-def render_overlay(kind, recipe, step_i, out_path, fonts):
+SAFE_BOTTOM = int(H * 0.85)   # block bottoms stay above the Shorts UI
+
+
+def render_scene_layers(kind, recipe, step_i, fonts):
+    """Returns (static_img, text_img) for a scene.
+
+    static_img: gradient + panels (fades in/out with the scene).
+    text_img:   ALL on-screen text, fully shaped, for the live-writing
+                reveal (masked as one layer, never cut per character).
+    Every block is anchored to the bottom area, above the Shorts UI rail.
+    """
     Image, ImageDraw, ImageFont = load_pil()
     title_font_path, body_font_path = fonts
-    img = gradient_overlay()
-    draw = ImageDraw.Draw(img)
+    static_img = gradient_overlay()
+    sd = ImageDraw.Draw(static_img)
+    text_img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    td = ImageDraw.Draw(text_img)
     cx = W // 2
     white = (255, 255, 255, 255)
 
     if kind == "hook":
-        f_hook = ImageFont.truetype(body_font_path, 44)
-        f_badge = ImageFont.truetype(body_font_path, 42)
-        f_title = ImageFont.truetype(title_font_path, 150)
-        draw_rtl_center(draw, cx, int(H * 0.44), recipe["hook"], f_hook, white, 2)
+        f_hook = ImageFont.truetype(body_font_path, 48)
+        f_badge = ImageFont.truetype(body_font_path, 46)
+        f_title = ImageFont.truetype(title_font_path, 160)
+        lines = wrap_ar(recipe["title"], f_title, 960)
+        hook_h = int(48 * 1.5)
+        badge_h = int(46 * 1.3 + 28)
+        title_h = len(lines) * 172
+        total = hook_h + 22 + badge_h + 36 + title_h
+        y = SAFE_BOTTOM - total
+        draw_rtl_center(td, cx, y, recipe["hook"], f_hook, white, 3)
         badge = "%s  •  %s" % (recipe["time"], recipe["kcal"])
-        draw_badge(draw, cx, int(H * 0.50), badge, f_badge)
-        lines = wrap_ar(recipe["title"], f_title, 940)
-        draw_rtl_lines_center(draw, cx, int(H * 0.57), lines, f_title, white, 162, 4)
+        draw_badge(td, cx, y + hook_h + 22, badge, f_badge)
+        draw_rtl_lines_center(td, cx, y + hook_h + 22 + badge_h + 36,
+                              lines, f_title, white, 172, 5)
 
     elif kind == "ingredients":
-        f_head = ImageFont.truetype(title_font_path, 96)
-        f_item = ImageFont.truetype(body_font_path, 54)
-        draw_rtl_center(draw, cx, int(H * 0.24), "المقادير", f_head, white, 3)
-        y = int(H * 0.34)
-        y_end = y + 92 * len(recipe["ingredients"]) + 10
-        draw.rounded_rectangle([int(W * 0.055), y - 34, int(W * 0.945), y_end],
-                               radius=42, fill=(0, 0, 0, 165))
+        f_head = ImageFont.truetype(title_font_path, 100)
+        f_item = ImageFont.truetype(body_font_path, 56)
+        n = len(recipe["ingredients"])
+        head_h = int(100 * 1.35)
+        panel_h = 94 * n + 48
+        panel_bottom = SAFE_BOTTOM
+        panel_top = panel_bottom - panel_h
+        y_head = panel_top - 28 - head_h
+        sd.rounded_rectangle([int(W * 0.055), panel_top, int(W * 0.945),
+                              panel_bottom], radius=42, fill=(0, 0, 0, 190))
+        draw_rtl_center(td, cx, y_head, "المقادير", f_head, white, 4)
+        y = panel_top + 42
         for item in recipe["ingredients"]:
-            draw.text((int(W * 0.90), y), "• " + item, font=f_item, fill=white,
-                      anchor="ra", stroke_width=2, stroke_fill=(0, 0, 0, 210), **AR)
-            y += 92
+            td.text((int(W * 0.90), y), "• " + item, font=f_item, fill=white,
+                    anchor="ra", stroke_width=2,
+                    stroke_fill=(0, 0, 0, 220), **AR)
+            y += 94
 
     elif kind == "step":
         f_chip = ImageFont.truetype(body_font_path, 46)
-        f_step = ImageFont.truetype(body_font_path, 60)
+        f_step = ImageFont.truetype(body_font_path, 68)
         label = "خطوة " + "".join(ARABIC_DIGITS[int(d)] for d in str(step_i))
-        draw_badge(draw, int(W * 0.78), int(H * 0.50), label, f_chip)
         lines = wrap_ar(recipe["steps"][step_i - 1], f_step, 880)
-        draw_rtl_lines_center(draw, cx, int(H * 0.60), lines, f_step, white, 84, 3)
+        badge_h = int(46 * 1.3 + 28)
+        block = badge_h + 34 + len(lines) * 92
+        y_badge = int(H * 0.83) - block
+        draw_badge(td, int(W * 0.72), y_badge, label, f_chip)
+        draw_rtl_lines_center(td, cx, y_badge + badge_h + 34, lines,
+                              f_step, white, 92, 4)
 
     elif kind == "outro":
-        f_big = ImageFont.truetype(title_font_path, 92)
-        f_chip = ImageFont.truetype(body_font_path, 42)
-        draw_rtl_center(draw, cx, int(H * 0.52), "وصفة جديدة كل يوم", f_big, white, 3)
-        draw_badge(draw, cx, int(H * 0.60), "تابعنا لوصفة بكرة", f_chip)
+        f_big = ImageFont.truetype(title_font_path, 104)
+        f_chip = ImageFont.truetype(body_font_path, 46)
+        big_h = int(104 * 1.35)
+        badge_h = int(46 * 1.3 + 28)
+        block = big_h + 32 + badge_h
+        y_big = SAFE_BOTTOM - block
+        draw_rtl_center(td, cx, y_big, "وصفة جديدة كل يوم", f_big, white, 4)
+        draw_badge(td, cx, y_big + big_h + 32, "تابعنا لوصفة بكرة", f_chip)
 
-    img.save(out_path)
-    return out_path
+    return static_img, text_img
 
+
+def render_reveal_frames(layer_full, tmp, name, dur, start=0.35, reveal=1.8,
+                         fade_out=0.45):
+    """Pre-render the 'live writing' wipe of a full-frame text layer as a
+    PNG sequence.
+
+    Right-to-left wipe with a feathered edge and a soft glow dot at the
+    writing front, then a fade-out at the scene end. Returns
+    (glob_pattern, x, y) or None.
+    """
+    Image, ImageDraw, _ = load_pil()
+    bbox = layer_full.getbbox()
+    if not bbox:
+        return None
+    pad = 16
+    x0 = max(0, bbox[0] - pad)
+    y0 = max(0, bbox[1] - pad)
+    x1 = min(W, bbox[2] + pad)
+    y1 = min(H, bbox[3] + pad)
+    layer = layer_full.crop((x0, y0, x1, y1))
+    w2, h2 = layer.size
+    base_alpha = layer.split()[3]
+    n = int(round(dur * FPS))
+    s0 = int(round(start * FPS))
+    s1 = min(n - 1, int(round((start + reveal) * FPS)))
+    f_out = n - int(round(fade_out * FPS))
+    mid_y = h2 // 2
+    pattern = os.path.join(tmp, "%s-%%04d.png" % name)
+    transparent = Image.new("RGBA", (w2, h2), (0, 0, 0, 0))
+    black = Image.new("L", (w2, h2), 0)
+    for f in range(n):
+        if f < s0:
+            transparent.save(pattern % f)
+            continue
+        if f < s1:
+            p = (f - s0) / float(max(1, s1 - s0))
+            front = int(w2 * p)
+            mask = Image.new("L", (w2, h2), 0)
+            md = ImageDraw.Draw(mask)
+            if front > 0:
+                md.rectangle([w2 - front, 0, w2, h2], fill=255)
+            feather = 22
+            fx = w2 - front
+            for i in range(feather):
+                a = int(255 * (1 - (i + 1) / (feather + 1)))
+                md.line([(fx - 1 - i, 0), (fx - 1 - i, h2)], fill=a)
+            frame = layer.copy()
+            frame.putalpha(Image.composite(base_alpha, black, mask))
+            fd = ImageDraw.Draw(frame)
+            cx_dot = max(6, fx - 4)
+            fd.ellipse([cx_dot - 18, mid_y - 18, cx_dot + 18, mid_y + 18],
+                       fill=(255, 255, 235, 55))
+            fd.ellipse([cx_dot - 7, mid_y - 7, cx_dot + 7, mid_y + 7],
+                       fill=(255, 255, 240, 200))
+        else:
+            frame = layer
+        if f >= f_out:
+            k = 1 - (f - f_out) / float(max(1, n - 1 - f_out))
+            frame = frame.copy()
+            frame.putalpha(frame.split()[3].point(lambda v: int(v * k)))
+        frame.save(pattern % f)
+    return pattern, x0, y0
 
 def crop_width(photo):
     try:
@@ -185,8 +282,12 @@ def run(cmd):
         raise RuntimeError("ffmpeg failed:\n" + tail)
 
 
-def make_segment(photo, overlay_png, dur, zoom_in, out_path):
-    """Photo with a slow diagonal drift; the PIL overlay fades in and out."""
+def make_segment(photo, overlay_png, dur, zoom_in, out_path, reveal=None):
+    """Photo with a slow diagonal drift; the PIL overlay fades in and out.
+
+    `reveal` is an optional (glob_pattern, x, y) PNG sequence overlaid as-is
+    (the animated title writing reveal).
+    """
     frames = int(dur * FPS)
     if zoom_in:
         x_expr = "(in_w-%d)*n/%d" % (W, frames)
@@ -210,14 +311,21 @@ def make_segment(photo, overlay_png, dur, zoom_in, out_path):
     fc = [base,
           "[1:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1,"
           "fade=t=out:st=%.2f:d=0.4:alpha=1[ovr]" % (dur - 0.4),
-          "[zp][ovr]overlay=0:0:format=auto[v]"]
+          "[zp][ovr]overlay=0:0:format=auto[v1]"]
     cmd = ["ffmpeg", "-y",
            "-loop", "1", "-framerate", str(FPS), "-i", photo,
-           "-loop", "1", "-framerate", str(FPS), "-i", overlay_png,
-           "-filter_complex", ";".join(fc),
-           "-map", "[v]", "-t", str(dur), "-r", str(FPS),
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-           "-pix_fmt", "yuv420p", out_path]
+           "-loop", "1", "-framerate", str(FPS), "-i", overlay_png]
+    last = "v1"
+    if reveal:
+        pattern, rx, ry = reveal
+        cmd += ["-framerate", str(FPS), "-i", pattern]
+        fc.append("[2:v]format=rgba[rv]")
+        fc.append("[%s][rv]overlay=%d:%d:format=auto[v]" % (last, rx, ry))
+        last = "v"
+    cmd += ["-filter_complex", ";".join(fc),
+            "-map", "[%s]" % last, "-t", str(dur), "-r", str(FPS),
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18",
+            "-pix_fmt", "yuv420p", out_path]
     run(cmd)
 
 
@@ -243,11 +351,16 @@ def build(recipe, out_dir):
     segments = []
     for i, (kind, dur) in enumerate(zip(kinds, durs)):
         ov = os.path.join(tmp, "overlay-%d.png" % i)
-        render_overlay(kind, recipe, i - 1 if kind == "step" else 0, ov,
-                       (title_font, body_font))
+        static_img, text_img = render_scene_layers(
+            kind, recipe, i - 1 if kind == "step" else 0,
+            (title_font, body_font))
+        static_img.save(ov)
+        reveal = render_reveal_frames(
+            text_img, tmp, "reveal-%d" % i, dur,
+            reveal=2.0 if kind == "hook" else 1.6)
         seg = os.path.join(tmp, "seg-%d.mp4" % i)
         make_segment(photos[i % len(photos)], ov, dur, zoom_in=(i % 2 == 0),
-                     out_path=seg)
+                     out_path=seg, reveal=reveal)
         segments.append(seg)
 
     total = sum(durs) - XFADE * (len(segments) - 1)
