@@ -1,0 +1,132 @@
+[
+  {
+    "title": "زبادي يوناني بالتوت",
+    "hook": "فطار في ٥ دقائق",
+    "time": "٥ دقائق",
+    "kcal": "٢٢٠ سعرة تقريبًا",
+    "ingredients": [
+      "١٥٠ جرام زبادي يوناني",
+      "حفنة توت مشكل",
+      "ملعقة كبيرة عسل",
+      "ملعقة كبيرة شوفان أو مكسرات"
+    ],
+    "steps": [
+      "ضع الزبادي في وعاء.",
+      "أضف التوت والشوفان فوقه.",
+      "اسكب العسل فوقه وقدّمه باردًا."
+    ],
+    "photo_queries": [
+      "greek yogurt bowl berries",
+      "yogurt berries breakfast bowl",
+      "yogurt bowl",
+      "smoothie bowl berries",
+      "yogurt granola",
+      "berries yogurt",
+      "breakfast bowl",
+      "fruit yogurt bowl"
+    ],
+    "slug": "greek-yogurt-berry-bowl"
+  },
+  {
+    "title": "رقائق البطاطا الحلوة بالفرن",
+    "hook": "مقرمشة من غير قلي",
+    "time": "٣٠ دقيقة",
+    "kcal": "١٤٠ سعرة تقريبًا",
+    "ingredients": [
+      "١ بطاطا حلوة",
+      "ملعقة صغيرة زيت زيتون",
+      "ملح وبابريكا"
+    ],
+    "steps": [
+      "قطّعها شرائح رفيعة وقلّبها مع الزيت والبهارات.",
+      "افردها على صينية.",
+      "اخبزها على ٢٠٠ درجة لمدة ٢٠ دقيقة مع التقليب مرة."
+    ],
+    "photo_queries": [
+      "sweet potato fries",
+      "roasted sweet potato slices",
+      "sweet potato wedges",
+      "baked sweet potato",
+      "sweet potato dish",
+      "roasted sweet potato"
+    ],
+    "slug": "baked-sweet-potato-chips"
+  },
+  {
+    "title": "أكواب الحمص بالخضار",
+    "hook": "سناك في ١٠ دقائق",
+    "time": "١٠ دقائق",
+    "kcal": "١٣٠ سعرة تقريبًا",
+    "ingredients": [
+      "٤ ملاعق كبيرة حمص",
+      "١ جزرة",
+      "١ خيارة",
+      "٤ أكواب صغيرة"
+    ],
+    "steps": [
+      "ضع ملعقة حمص في كل كوب.",
+      "قطّع الخضار أصابع.",
+      "قفّ الأصابع في الأكواب."
+    ],
+    "photo_queries": [
+      "hummus dip",
+      "hummus bowl vegetables",
+      "carrot cucumber sticks",
+      "hummus",
+      "vegetable sticks dip",
+      "hummus plate"
+    ],
+    "slug": "hummus-veggie-cups"
+  },
+  {
+    "title": "كوكيز الموز والشوفان بمكونين بس",
+    "hook": "مكونين بس!",
+    "time": "٢٠ دقيقة",
+    "kcal": "٩٠ سعرة للقطعة تقريبًا",
+    "ingredients": [
+      "٢ موز ناضج",
+      "كوب شوفان",
+      "رشة قرفة"
+    ],
+    "steps": [
+      "اهرس الموز واخلطه مع الشوفان.",
+      "شكّل دوائر صغيرة على الصينية.",
+      "اخبز على ١٨٠ درجة لمدة ١٢ دقيقة."
+    ],
+    "photo_queries": [
+      "oatmeal cookies stack",
+      "oat cookies",
+      "oatmeal cookies",
+      "cookies baking tray",
+      "homemade cookies",
+      "banana cookies"
+    ],
+    "slug": "banana-oat-cookies"
+  },
+  {
+    "title": "لفائف التونة والأفوكادو",
+    "hook": "بروتين عالي من غير طبخ",
+    "time": "٨ دقائق",
+    "kcal": "٢٦٠ سعرة تقريبًا",
+    "ingredients": [
+      "علبة تونة",
+      "١ أفوكادو",
+      "عصير ليمون",
+      "٤ ورقات خس"
+    ],
+    "steps": [
+      "اهرس الأفوكادو مع التونة والليمون.",
+      "وزّع الخليط على ورق الخس.",
+      "لفّها وقدّمها."
+    ],
+    "photo_queries": [
+      "lettuce wrap",
+      "avocado tuna salad",
+      "tuna salad",
+      "avocado salad",
+      "fresh lettuce",
+      "avocado half lime"
+    ],
+    "slug": "tuna-avocado-lettuce-wraps"
+  }
+]
